@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>麻雀10人戦 成績表</title>
-<meta name="description" content="10人・2卓・5回戦の麻雀大会の成績表と点数計算">
+<title>第1回 Leo杯 成績表</title>
+<meta name="description" content="第1回 Leo杯（10人・2卓・5回戦）の成績表と点数計算">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -249,7 +249,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 <header class="hd g">
  <div class="wrap hdi">
   <div>
-   <h1>麻雀10人戦 成績表</h1>
+   <h1>第1回 Leo杯 成績表</h1>
    <div class="chips" id="ruleLine"></div>
   </div>
   <div class="prog">
@@ -551,7 +551,7 @@ function delGame(id){
  store.delGame(id).then(()=>{saving[id]=false;onData();say(tableName(id)+"の結果を削除しました。")}).catch(err=>{saving[id]=false;if(prev)games[id]=prev;cardErr[id]="＊"+errText(err);onData()});delete games[id];onData();
 }
 let msgT;function flash(s){$("copyMsg").textContent=s;clearTimeout(msgT);msgT=setTimeout(()=>$("copyMsg").textContent="",2500)}
-$("copy").addEventListener("click",async()=>{const st=standings(),t=progress(),lines=[`麻雀10人戦 成績（${t.done}/${t.all}半荘）`,...st.order.map((s,i)=>`${i+1}位 ${label(s.p)} ${fmtPt(s.total)}（${s.n}戦）`),`ルール：${ruleText()}`];try{await navigator.clipboard.writeText(lines.join("\n"));flash("コピーしました")}catch(e){flash("コピーできませんでした")}});
+$("copy").addEventListener("click",async()=>{const st=standings(),t=progress(),lines=[`第1回 Leo杯 成績（${t.done}/${t.all}半荘）`,...st.order.map((s,i)=>`${i+1}位 ${label(s.p)} ${fmtPt(s.total)}（${s.n}戦）`),`ルール：${ruleText()}`];try{await navigator.clipboard.writeText(lines.join("\n"));flash("コピーしました")}catch(e){flash("コピーできませんでした")}});
 /* ---- 点数計算：翻数は数字で、符は質問に答えて ---- */
 const WAITS=[["ryanmen","両面",0],["shanpon","シャンポン",0],["kanchan","嵌張（カンチャン）",2],["penchan","辺張（ペンチャン）",2],["tanki","単騎",2]];
 const HEADS=[["none","数牌・オタ風",0],["yaku","役牌（三元牌・場風・自風）",2],["double","連風牌（場風かつ自風）",4]];
