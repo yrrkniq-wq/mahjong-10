@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "tournaments": {
+      "main": {
+        ".read": true,
+        "cfg": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['mochi', 'kaeshi', 'uma', 'round', 'finals'])",
+          "names": {
+            "$p": {
+              ".validate": "$p.matches(/^[A-J]$/) && newData.isString() && newData.val().length <= 16"
+            }
+          },
+          "mochi": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000" },
+          "kaeshi": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000" },
+          "uma": {
+            "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isNumber() && newData.val() >= -1000 && newData.val() <= 1000" }
+          },
+          "round": { ".validate": "newData.isString() && newData.val().matches(/^(none|gosha|shisha)$/)" },
+          "finals": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
+        "games": {
+          ".write": true,
+          "$gid": {
+            ".validate": "$gid.matches(/^r[1-6]t[12]$/) && newData.hasChildren(['players', 'scores', 'prio'])",
+            "players": {
+              "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().matches(/^[A-J]$/)" }
+            },
+            "prio": {
+              "$i": { ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().matches(/^[A-J]$/)" }
+            },
+            "scores": {
+              "$p": { ".validate": "$p.matches(/^[A-J]$/) && newData.isNumber() && newData.val() >= -1000000 && newData.val() <= 1000000" }
+            },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
