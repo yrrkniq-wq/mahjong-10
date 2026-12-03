@@ -74,7 +74,7 @@
           ".validate": "newData.hasChildren(['mochi', 'kaeshi', 'uma', 'round'])",
           "members": {
             "$m": {
-              ".validate": "$m.matches(/^m[0-9]{1,3}$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+              ".validate": "$m.matches(/^m[0-9]+$/) && $m.length <= 4 && newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
             }
           },
           "mochi": {
@@ -98,20 +98,20 @@
         "games": {
           ".write": true,
           "$gid": {
-            ".validate": "$gid.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['players', 'scores', 'prio', 'at'])",
+            ".validate": "$gid.matches(/^[A-Za-z0-9_-]+$/) && $gid.length <= 40 && newData.hasChildren(['players', 'scores', 'prio', 'at'])",
             "players": {
               "$i": {
-                ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().matches(/^m[0-9]{1,3}$/)"
+                ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().matches(/^m[0-9]+$/) && newData.val().length <= 4"
               }
             },
             "prio": {
               "$i": {
-                ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().matches(/^m[0-9]{1,3}$/)"
+                ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().matches(/^m[0-9]+$/) && newData.val().length <= 4"
               }
             },
             "scores": {
               "$p": {
-                ".validate": "$p.matches(/^m[0-9]{1,3}$/) && newData.isNumber() && newData.val() >= -1000000 && newData.val() <= 1000000"
+                ".validate": "$p.matches(/^m[0-9]+$/) && $p.length <= 4 && newData.isNumber() && newData.val() >= -1000000 && newData.val() <= 1000000"
               }
             },
             "at": {
