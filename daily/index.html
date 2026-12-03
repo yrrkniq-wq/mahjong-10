@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>4人麻雀 成績表</title>
+<meta name="description" content="普段の4人麻雀の成績表と点数計算">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE everyday tool, styled on the Digital Agency Design System (DADS) at the person's request
+   IDEA a public-service form: plain white, one key blue, clear labels, errors said in words
+   PICTURE the standings data table with a diverging bar column, leader row in key-50
+   COLOUR white ground, gray-800 ink, key blue #0017C1, error red, success green; focus = black + yellow ring
+   TYPE Noto Sans JP 400/700, 16px/1.7, tracking .02em, tabular figures
+   LAYOUT laptop: standings left, score entry right, settings below; phone: standings, entry, settings */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--surf:light-dark(#fff,#1b1b1b);--sub:light-dark(#f2f2f2,#232323);--th:light-dark(#e6e6e6,#2c2c2c);--ink:light-dark(#1a1a1a,#f2f2f2);--ink2:light-dark(#333,#e6e6e6);--mut:light-dark(#666,#b3b3b3);--line:light-dark(#949494,#5e5e5e);--line2:light-dark(#7f7f7f,#7f7f7f);--field:light-dark(#666,#9a9a9a);--key:light-dark(#0017c1,#9db7f9);--keyh:light-dark(#00118f,#c5d7fb);--keya:light-dark(#000060,#d9e6ff);--keybg:light-dark(#e8f1fe,#0d1a4d);--keybg2:light-dark(#c5d7fb,#16286e);--onkey:light-dark(#fff,#000060);--err:light-dark(#ec0000,#ff9696);--neg:light-dark(#ce0000,#ff9696);--negbar:light-dark(#ff7171,#ff7171);--ok:light-dark(#197a4b,#71c598);--okbg:light-dark(#e6f5ec,#0c2a1b);--warn:light-dark(#ac3e00,#ffa66d);--fo:light-dark(#000,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink2);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;letter-spacing:.02em;overflow-x:clip;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(28px,3.6vw,36px);line-height:1.4;font-weight:700;color:var(--ink);margin:0}
+h2{font-size:24px;line-height:1.5;font-weight:700;color:var(--ink);margin:0 0 12px}
+h3{font-size:20px;line-height:1.5;font-weight:700;color:var(--ink);margin:0}
+p{margin:0}
+:focus-visible{outline:4px solid var(--fo);outline-offset:2px;box-shadow:0 0 0 2px #ffd43d}
+.hd{border-bottom:1px solid var(--line);padding-block:28px 22px}
+.hdi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;padding:1px 8px;font-size:14px;line-height:1.5;color:var(--ink2);background:var(--surf);white-space:nowrap}
+.chip.ok{border-color:var(--ok);color:var(--ok);background:var(--okbg);font-weight:700}
+.chip.ed{border-color:var(--warn);color:var(--warn)}
+.chip.k{border-color:var(--key);color:var(--key);background:var(--keybg);font-weight:700}
+.prog{min-width:min(100%,300px)}
+.pl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px}
+.pl b{font-size:32px;line-height:1.2;color:var(--ink)}
+.track{height:8px;border-radius:4px;background:var(--th);overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;background:var(--key)}
+.pa{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}
+.status{margin-top:14px;font-size:14px;color:var(--mut)}
+.status.e{color:var(--err);font-weight:700}
+.status.ok{color:var(--ok);font-weight:700}
+.cm{font-size:14px;color:var(--ok);font-weight:700}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:48px;min-width:96px;padding:8px 16px;border-radius:8px;font:700 16px/1 "Noto Sans JP",sans-serif;letter-spacing:.02em;cursor:pointer;text-underline-offset:3px;text-decoration:none}
+.bt.fill{border:4px double transparent;background:var(--key);color:var(--onkey)}
+.bt.line{border:1px solid currentcolor;background:var(--surf);color:var(--key)}
+.bt.tx{border:0;background:transparent;color:var(--key);text-decoration:underline;min-width:0;padding:8px 8px}
+.bt.sm{min-height:36px;min-width:72px;padding:2px 12px;border-radius:6px;font-size:16px}
+.bt.dng{color:var(--err)}
+.bt.fill.dng{background:var(--err);color:#fff;border-color:transparent}
+@media(hover:hover){.bt.fill:hover{background:var(--keyh);text-decoration:underline}.bt.line:hover{background:var(--keybg2);color:var(--keyh);text-decoration:underline}.bt.tx:hover{background:var(--keybg);text-decoration-thickness:3px}.bt.fill.dng:hover{background:var(--neg)}}
+.bt.fill:active{background:var(--keya)}
+.bt[aria-pressed=true]{background:var(--key);color:var(--onkey);border-color:var(--key)}
+.bt[aria-busy=true]{opacity:.7;cursor:progress}
+a.jump{color:var(--key);font-weight:700;text-underline-offset:3px}
+.cols{padding-block:28px 0}
+@media(min-width:1100px){.cols .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:start}.left{position:sticky;top:16px}.jump{display:none}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+thead th{background:var(--th);color:var(--ink);font-weight:700;text-align:left;border-bottom:1px solid var(--line2);padding:10px 8px;font-size:14px;line-height:1.3;white-space:nowrap}
+tbody td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:middle}
+.c-rk{width:3em;text-align:center}
+td.c-rk{font-weight:700;font-size:18px;color:var(--ink)}
+.c-pt,.c-r,.c-av{text-align:right}
+td.c-pt{font-weight:700;font-size:20px;color:var(--ink)}
+td.c-r,td.c-av{font-size:15px}
+.c-bar{width:30%}
+tr.lead td{background:var(--keybg)}
+tr.lead td.c-rk{color:var(--key)}
+.m{color:var(--neg)!important}
+.nb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;font:inherit;color:var(--key);cursor:pointer;text-align:left;max-width:100%}
+.nb .nmx{text-decoration:underline;text-underline-offset:3px}
+.nb small{color:var(--mut);font-size:14px;text-decoration:none;white-space:nowrap}
+.left{container-type:inline-size}
+@container(max-width:620px){.c-bar{display:none}}
+@media(hover:hover){.nb:hover .nmx{text-decoration-thickness:3px}}
+.ncell{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.nmx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmx i{font-style:normal;color:var(--mut);font-size:14px}
+.tile{display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border:1px solid var(--line2);border-radius:6px;background:var(--surf);color:var(--ink);font-weight:700;font-size:15px;line-height:1;text-decoration:none}
+.bar{display:block;position:relative;height:12px}
+.bar::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--line2)}
+.bar i{position:absolute;top:0;bottom:0}
+.bar .pos{background:var(--key)}
+.bar .neg{background:var(--negbar)}
+tr.det td{background:var(--sub);padding:8px 12px 12px}
+.det ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:15px}
+.det li{display:grid;grid-template-columns:4.8em 2.6em minmax(0,1fr) 4.4em;gap:8px}
+.det li .num{text-align:right}
+.det .rest{display:block;color:var(--mut)}
+.hint{font-size:14px;color:var(--mut);margin-top:10px}
+@media(max-width:640px){.c-bar{display:none}thead th,tbody td{padding:8px 4px}td.c-pt{font-size:17px}td.c-r,td.c-av{font-size:14px}.c-rk{width:2.2em}}
+.right{margin-top:40px}
+@media(min-width:1100px){.right{margin-top:0}}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{position:relative;border:0;background:none;font:inherit;color:var(--ink2);padding:10px 14px 14px;cursor:pointer;line-height:1.2;display:grid;gap:4px;justify-items:center}
+.tabs button small{font-size:14px;color:var(--mut)}
+.tabs button small.d{color:var(--ok);font-weight:700}
+.tabs button[aria-selected=true]{font-weight:700;color:var(--key)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:6px;background:var(--key)}
+@media(hover:hover){.tabs button:hover{background:var(--keybg)}}
+.restline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:16px 0;color:var(--mut)}
+.restline .who{color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--surf);padding:16px}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.who{display:flex;align-items:center;gap:8px}
+.card{container-type:inline-size}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) 4.8em;grid-template-areas:"who res" "ig res";gap:6px 12px;align-items:center;padding-block:10px;border-top:1px solid var(--line)}
+.ir:first-of-type{border-top:0;padding-top:2px}
+.ir>.who{grid-area:who}.ir>.ig{grid-area:ig}.ir>.res{grid-area:res}
+@container(min-width:460px){.ir{grid-template-columns:minmax(0,1fr) 12rem 4.8em;grid-template-areas:"who ig res";border-top:0;padding-block:5px}}
+.ir .nmx,.sr .nmx{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.35}
+.ig{display:flex}
+.sg{width:44px;min-height:48px;border:1px solid var(--field);border-right:0;border-radius:8px 0 0 8px;background:var(--sub);color:var(--ink);font:700 18px/1 "Noto Sans JP",sans-serif;cursor:pointer}
+input{font:inherit;font-size:16px;letter-spacing:.02em;height:48px;border:1px solid var(--field);border-radius:8px;background:var(--surf);color:var(--ink);padding:12px 16px;line-height:1;width:100%}
+@media(hover:hover){input:hover{border-color:var(--fo)}}
+input[aria-invalid=true]{border-color:var(--err)}
+.ir input{flex:1;width:auto;min-width:0;border-radius:0 8px 8px 0;text-align:right;font-size:20px;font-weight:700;padding:0 12px;font-variant-numeric:tabular-nums}
+.res{text-align:right;line-height:1.25}
+.res b{display:block;font-size:14px;color:var(--mut)}
+.res span{font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap}
+.sum{margin-top:10px;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.sum .okk{color:var(--ok);font-weight:700}
+.sum .w{color:var(--err);font-weight:700}
+.sum .mu{color:var(--mut)}
+.tg{margin-top:10px;padding:10px 12px;border:2px solid var(--warn);border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tg>p{flex-basis:100%;font-size:15px;font-weight:700;color:var(--warn)}
+.gt{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.acts .q{flex-basis:100%;font-weight:700;color:var(--err)}
+.err{color:var(--err);font-size:15px;font-weight:700;margin-top:8px}
+.err:empty{display:none}
+.sr{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto 4.4em;gap:8px;align-items:center;padding-block:8px;border-top:1px solid var(--line)}
+.sr:first-child{border-top:0}
+.sr .r{font-weight:700;font-size:15px;color:var(--mut)}
+.sr:first-child .r{color:var(--key)}
+.sc{text-align:right;font-size:17px}
+.sr .pt{text-align:right;font-weight:700;font-size:18px;color:var(--ink)}
+.note{font-size:15px;color:var(--mut);margin-top:8px}
+.setw{padding-block:40px 64px}
+.acc{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 4px;cursor:pointer}
+.acc>summary::-webkit-details-marker{display:none}
+.acc-h{display:grid;gap:2px}
+.acc-h h2{margin:0}
+.acc-s{font-size:15px;color:var(--mut)}
+.acc-i{flex:none;color:var(--key);transition:transform .2s}
+.acc[open] .acc-i{transform:rotate(180deg)}
+@media(hover:hover){.acc>summary:hover{background:var(--keybg)}}
+.acc-b{padding-bottom:24px}
+.savebar{position:sticky;bottom:0;z-index:5;margin-top:24px;background:var(--surf);border:1px solid var(--line);border-top:3px solid var(--key);border-radius:12px 12px 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 12px rgba(0,0,0,.12)}
+.sbi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.sbi .err{flex-basis:100%;margin:0}
+.sbt{font-weight:700;color:var(--ink);margin-right:auto}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;align-items:start;margin-top:16px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--surf)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:12px;margin-top:14px}
+.nf{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"t i" ". s";gap:2px 10px;align-items:center}
+.nf .tile{grid-area:t}.nf input{grid-area:i}.nf small{grid-area:s;font-size:14px;color:var(--mut)}
+.fc{margin-top:20px}
+.fc>label,.fc>.lb,legend{display:block;font-weight:700;color:var(--ink);margin-bottom:4px;padding:0}
+.sup{font-size:15px;color:var(--mut);margin-bottom:8px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fr2 label{display:grid;gap:4px;font-weight:700;color:var(--ink)}
+fieldset{border:0;margin:20px 0 0;padding:0;min-inline-size:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.rd{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.rd input{width:24px;height:24px;margin:0;accent-color:var(--key);flex:none;padding:0}
+.uma4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.uma4 label{display:grid;gap:2px;font-size:14px;color:var(--mut);text-align:center}
+.uma4 input{text-align:center;font-size:18px;padding:0 6px}
+.cb{display:flex;gap:10px;align-items:flex-start;margin-top:24px;cursor:pointer}
+.cb input{width:24px;height:24px;margin:3px 0 0;accent-color:var(--key);flex:none;padding:0}
+.cb b{display:block;color:var(--ink)}
+.cb small{display:block;font-size:15px;color:var(--mut)}
+.reset{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.reset p{flex-basis:100%;font-weight:700;color:var(--err)}
+dl.ro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:12px 0 0}
+dl.ro dt{font-weight:700;color:var(--ink)}dl.ro dd{margin:0}
+[hidden]{display:none!important}
+.vnav{padding-top:8px}
+.tabs a{position:relative;display:grid;place-items:center;padding:12px 20px 14px;color:var(--ink2);text-decoration:none;font-weight:700}
+.tabs a[aria-current=page]{color:var(--key)}
+.tabs a[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:6px;background:var(--key)}
+@media(hover:hover){.tabs a:hover{background:var(--keybg)}}
+.calc{padding-block:28px 0}
+.cgrid{display:grid;gap:28px;align-items:start;padding-bottom:40px}
+@media(min-width:900px){.cgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px}.cout{position:sticky;top:16px}.cbar{display:none!important}}
+.cs{border-top:1px solid var(--line);padding-top:20px;margin-top:20px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}
+.rl{min-width:6.5em;font-weight:700;color:var(--ink)}
+.ygroup{margin-top:16px}
+.ygroup h4,.ygroup>summary{font-size:16px;margin:0 0 8px;color:var(--ink);font-weight:700}
+.ygroup>summary{cursor:pointer;color:var(--key);text-decoration:underline;text-underline-offset:3px;margin:0}
+.ychips{display:flex;flex-wrap:wrap;gap:6px}
+.bt small{font-weight:400;font-size:14px;margin-left:6px}
+.stps{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:16px}
+.stpl{display:inline-flex;align-items:center;gap:10px}
+.stpl>span:first-child{font-weight:700;color:var(--ink)}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--field);border-radius:8px;overflow:hidden;background:var(--surf)}
+.stp button{width:44px;height:44px;border:0;background:var(--sub);color:var(--ink);font:700 20px/1 "Noto Sans JP",sans-serif;cursor:pointer}
+@media(hover:hover){.stp button:hover{background:var(--keybg2)}}
+.stp output{min-width:2.4em;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mtab{width:100%;border-collapse:collapse;margin-top:8px}
+.mtab th,.mtab td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;background:none;white-space:normal}
+.mtab thead th{font-size:14px;color:var(--mut)}
+.mtab tbody th small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.mtab .stpl>span:first-child{position:absolute;left:-9999px}
+.ccard{border:2px solid var(--key);border-radius:12px;padding:20px;background:var(--surf)}
+.ctitle{font-weight:700;color:var(--mut)}
+.cbig{font-size:clamp(44px,7vw,64px);line-height:1.15;font-weight:700;color:var(--key);margin-top:4px}
+.cbig.mu{color:var(--mut)}
+.cbig span{font-size:20px;margin-left:4px;color:var(--ink2)}
+.clabel{font-size:22px;font-weight:700;color:var(--ink)}
+.chant{color:var(--mut);margin-top:2px}
+.cpay{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--keybg);font-size:17px;color:var(--ink)}
+.cpay b{font-size:20px}
+.cpay p+p{margin-top:4px}
+.cpay .sub2{font-size:15px;color:var(--mut)}
+.cwarn{margin-top:12px;padding:10px 12px;border:2px solid var(--warn);border-radius:8px;color:var(--warn);font-weight:700;font-size:15px}
+.brk{margin-top:18px}
+.brk h4{font-size:16px;margin:0 0 4px;color:var(--ink)}
+.brk ul{list-style:none;margin:0;padding:0}
+.brk li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.brk li.tot{font-weight:700;border-bottom:0;color:var(--ink)}
+.crule>summary{cursor:pointer;font-weight:700;color:var(--key);text-decoration:underline;text-underline-offset:3px}
+.cbar{position:sticky;bottom:0;z-index:6;background:var(--surf);border-top:3px solid var(--key);box-shadow:0 -2px 12px rgba(0,0,0,.12);padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px}
+.cbn{font-size:26px;font-weight:700;color:var(--key);line-height:1.2}
+.cbn small{font-size:15px;color:var(--ink2);margin-left:2px}
+.cbl{flex:1;font-size:15px;color:var(--ink2)}
+.cbar.gone{visibility:hidden}
+.mtab tbody th{width:5.4em}
+.mtab .stp button{width:38px}
+.mtab .stp output{min-width:2em}
+.mtab td{padding-inline:2px}
+.hanchips{display:flex;flex-wrap:wrap;gap:6px}
+.hanchips .bt{min-width:48px;min-height:44px;padding:0 6px;font-size:18px}
+@media(prefers-reduced-motion:no-preference){.bar i,.track i{transition:width .35s ease}}
+
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+
+.sthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.sthead h2{margin:0}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}
+td.empty{text-align:center;color:var(--mut);padding:24px 8px}
+.h2b{margin-top:32px}
+.pickbox{margin-bottom:10px}
+.lb2{font-weight:700;color:var(--ink);margin-bottom:6px}
+.hno{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.mlist{display:grid;gap:8px;margin-top:12px}
+.mrow{display:flex;align-items:center;gap:8px}
+.mrow input{flex:1}
+.mrow small{flex:none;font-size:14px;color:var(--mut);min-width:4.5em;text-align:center}
+</style>
+</head>
+<body>
+<template id="tpl">
+<header class="hd g">
+ <div class="wrap hdi">
+  <div>
+   <h1>4人麻雀 成績表</h1>
+   <div class="chips" id="ruleLine"></div>
+  </div>
+  <div class="prog">
+   <div class="pl"><span id="pLabel">今日の対局</span><span><b class="num" id="pDone">0</b> 半荘</span></div>
+   <div class="pa"><button type="button" id="copy" class="bt line sm">結果をコピー</button><a class="jump" href="#input" id="jump">点数を入力する</a><span id="copyMsg" class="cm" aria-live="polite"></span></div>
+  </div>
+ </div>
+ <div class="wrap"><p id="status" class="status" role="status"></p></div>
+</header>
+<nav class="vnav g" aria-label="表示の切り替え"><div class="wrap"><div class="tabs" id="vtabs"><a href="#standings" data-v="board" aria-current="page">成績表</a><a href="#calc" data-v="calc">点数計算</a></div></div></nav>
+<div class="cols g" id="cols">
+ <div class="wrap">
+  <section class="left" aria-labelledby="h-st">
+   <div class="sthead"><h2 id="h-st">成績</h2><div class="seg2" id="periods" aria-label="集計する期間"></div></div>
+   <div class="scroll">
+    <table>
+     <thead><tr><th scope="col" class="c-rk">順位</th><th scope="col">名前</th><th scope="col" class="c-pt">合計pt</th><th scope="col" class="c-bar"><span style="position:absolute;left:-9999px">グラフ</span></th><th scope="col" class="c-r">着順<br>1-2-3-4</th><th scope="col" class="c-av">平均<br>着順</th></tr></thead>
+     <tbody id="board"></tbody>
+    </table>
+   </div>
+   <p class="hint" id="boardHint"></p>
+  </section>
+  <section class="right" aria-labelledby="input">
+   <h2 id="input">点数入力</h2>
+   <div id="inputBox"></div>
+  </section>
+ </div>
+</div>
+<section class="calc g" id="calcView" hidden aria-label="点数計算">
+ <div class="wrap cgrid"><div class="cin" id="calcIn"></div><aside class="cout" id="calcOut" aria-live="polite"></aside></div>
+ <div class="cbar" id="calcBar"></div>
+</section>
+<section class="setw g" id="settings" aria-labelledby="h-set">
+ <div class="wrap">
+  <details class="acc" id="setDet">
+   <summary><span class="acc-h"><h2 id="h-set">メンバーとルール</h2><span class="acc-s" id="setSum"></span></span><svg class="acc-i" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+   <div id="setBody" class="acc-b"></div>
+  </details>
+ </div>
+</section>
+</template>
+<div id="mount"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../firebase-config.js?v=2"></script>
+<script>
+{
+const PATH="daily/main",MID=/^m\d{1,3}$/,GID=/^[A-Za-z0-9_-]{1,40}$/;
+const PRESETS=[["10-30",[30,10,-10,-30]],["10-20",[20,10,-10,-20]],["5-15",[15,5,-5,-15]],["5-10",[10,5,-5,-10]]];
+const DEF={members:{},mochi:25000,kaeshi:30000,uma:[20,10,-10,-20],round:"none"};
+const PERIODS=[["today","今日"],["month","今月"],["all","全期間"]];
+let cfg=JSON.parse(JSON.stringify(DEF)),games={},pick=[],pickTouched=false,pickMsg="",nd={s:{},prio:[]},ndTried=false,ndSaving=false,ndErr="";
+let edit=null,confirmDel=null,histErr={},period="today",showAll=false,openRows=new Set();
+let mode="loading",online=true,root=null,errMsg="",notice="",cfgDraft=null,setErr="",setSaving=false,resetAsk=false,setMode="";
+const $=id=>document.getElementById(id);
+$("mount").appendChild($("tpl").content.cloneNode(true));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jp=n=>Math.abs(n).toLocaleString("ja-JP");
+const fmtPt=x=>{const v=Math.round(x*10)/10;if(Math.abs(v)<0.05)return"±0.0";return(v>0?"+":"▲")+Math.abs(v).toFixed(1)};
+const fmtSc=n=>(n<0?"▲":"")+jp(n);
+const mids=()=>Object.keys(cfg.members).sort((a,b)=>+a.slice(1)-+b.slice(1));
+const nm=id=>cfg.members[id]||"（削除したメンバー）";
+const tile=id=>`<span class="tile">${esc([...(cfg.members[id]||"?")][0])}</span>`;
+const nmHTML=id=>`<span class="nmx">${esc(nm(id))}</span>`;
+const who=id=>`<span class="who">${tile(id)}${nmHTML(id)}</span>`;
+const fmtDate=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+function parse(raw){const s=String(raw==null?"":raw).normalize("NFKC").replace(/[,\s]/g,"").replace(/[ー−–—]/g,"-");return/^-?\d+$/.test(s)?parseInt(s,10):null}
+function calc(players,scores,prio,c){
+ const pr=prio&&prio.length===4?prio:players;
+ const order=players.slice().sort((a,b)=>scores[b]-scores[a]||pr.indexOf(a)-pr.indexOf(b));
+ const oka=4*(c.kaeshi-c.mochi)/1000,rank={},pt={};
+ order.forEach((p,i)=>rank[p]=i+1);
+ const half=c.round==="gosha"?400:c.round==="shisha"?500:null,rnd=half===null?null:s=>Math.sign(s)*Math.floor((Math.abs(s)+half)/1000)*1000;
+ if(rnd){let sum=0;for(let i=1;i<4;i++){const p=order[i],v=(rnd(scores[p])-c.kaeshi)/1000+c.uma[i];pt[p]=v;sum+=v}pt[order[0]]=-sum}
+ else order.forEach((p,i)=>pt[p]=(scores[p]-c.kaeshi)/1000+c.uma[i]+(i===0?oka:0));
+ players.forEach(p=>pt[p]=Math.round(pt[p]*10)/10);
+ return{order,rank,pt};
+}
+function tieGroups(players,scores){const m=new Map();players.forEach(p=>{const k=scores[p];if(!m.has(k))m.set(k,[]);m.get(k).push(p)});return[...m.entries()].sort((a,b)=>b[0]-a[0]).map(e=>e[1]).filter(g=>g.length>1)}
+function cleanCfg(d){
+ d=d||{};const c=JSON.parse(JSON.stringify(DEF));
+ if(d.members&&typeof d.members==="object")Object.keys(d.members).forEach(k=>{const v=String(d.members[k]||"").trim().slice(0,16);if(MID.test(k)&&v)c.members[k]=v});
+ const n=(v,f)=>{const x=Number(v);return v!==""&&v!=null&&Number.isFinite(x)&&x>0?Math.round(x):f};
+ c.mochi=n(d.mochi,25000);c.kaeshi=n(d.kaeshi,30000);
+ if(Array.isArray(d.uma)&&d.uma.length===4&&d.uma.every(x=>Number.isFinite(Number(x))))c.uma=d.uma.map(Number);
+ if(["none","gosha","shisha"].includes(d.round))c.round=d.round;return c;
+}
+function cleanGame(d){
+ if(!d||!Array.isArray(d.players))return null;const pl=d.players.filter(p=>MID.test(p));if(pl.length!==4||new Set(pl).size!==4)return null;
+ const sc={};for(const p of pl){const v=Number(d.scores&&d.scores[p]);if(!Number.isFinite(v))return null;sc[p]=Math.round(v)}
+ const pr=Array.isArray(d.prio)&&d.prio.length===4&&pl.every(p=>d.prio.includes(p))?d.prio.slice():pl.slice();
+ return{players:pl,scores:sc,prio:pr,at:Number.isFinite(Number(d.at))?Number(d.at):0};
+}
+function cleanGames(o){const g={};if(o&&typeof o==="object")Object.keys(o).forEach(k=>{if(GID.test(k)){const x=cleanGame(o[k]);if(x)g[k]=x}});return g}
+function periodStart(p){if(p==="all")return 0;const now=new Date();if(p==="today"){const d=new Date(now);d.setHours(5,0,0,0);if(now<d)d.setDate(d.getDate()-1);return d.getTime()}const m=new Date(now.getFullYear(),now.getMonth(),1,5,0,0,0);if(now<m)m.setMonth(m.getMonth()-1);return m.getTime()}
+function gamesIn(p){const t=periodStart(p);return Object.keys(games).filter(id=>games[id].at>=t).sort((a,b)=>games[a].at-games[b].at||(a<b?-1:1))}
+function umaLabel(u){u=u||cfg.uma;return u[0]===-u[3]&&u[1]===-u[2]&&u[1]>=0&&u[0]>=u[1]?`${u[1]}-${u[0]}`:u.map(x=>(x>0?"+":"")+x).join("/")}
+const rndName={none:"端数なし（0.1pt）",gosha:"五捨六入",shisha:"四捨五入"};
+const periodName=()=>PERIODS.find(p=>p[0]===period)[1];
+function stats(ids){
+ const S={};const add=p=>S[p]||(S[p]={p,total:0,n:0,r:[0,0,0,0],best:-Infinity,res:[]});
+ ids.forEach((gid,i)=>{const g=games[gid],c=calc(g.players,g.scores,g.prio,cfg);g.players.forEach(p=>{const s=add(p);s.total+=c.pt[p];s.n++;s.r[c.rank[p]-1]++;s.best=Math.max(s.best,g.scores[p]);s.res.push({no:i+1,at:g.at,rank:c.rank[p],score:g.scores[p],pt:c.pt[p]})})});
+ Object.values(S).forEach(s=>s.total=Math.round(s.total*10)/10);return S;
+}
+const cmp=(a,b)=>b.total-a.total||b.r[0]-a.r[0]||a.r[3]-b.r[3]||(b.best-a.best)||(+a.p.slice(1))-(+b.p.slice(1));
+/* ---- saving ---- */
+const SK="mj-daily-session";
+function stash(){try{const sd=$("setDet");sessionStorage.setItem(SK,JSON.stringify({pick,pickTouched,nd,period,open:[...openRows],cfgDraft,calc:calcS,view,setOpen:sd?sd.open:false,edit}))}catch(e){}}
+function unstash(){try{return JSON.parse(sessionStorage.getItem(SK)||"null")}catch(e){return null}}
+function saveLocal(){try{localStorage.setItem("mj-daily-local",JSON.stringify({cfg,games}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem("mj-daily-local")||"null");if(d){cfg=cleanCfg(d.cfg);games=cleanGames(d.games)}}catch(e){}}
+const plain=g=>({players:g.players.slice(),scores:{...g.scores},prio:g.prio.slice(),at:g.at});
+let localSeq=0;
+const store={
+ addGame:g=>{if(root){const r=root.child("games").push();games[r.key]=g;return r.set(plain(g))}games["l"+Date.now()+"_"+(localSeq++)]=g;saveLocal();return Promise.resolve()},
+ setGame:(id,g)=>root?root.child("games/"+id).set(plain(g)):(games[id]=g,saveLocal(),Promise.resolve()),
+ delGame:id=>root?root.child("games/"+id).remove():(delete games[id],saveLocal(),Promise.resolve()),
+ setCfg:c=>root?root.child("cfg").set(JSON.parse(JSON.stringify(c))):(cfg=c,saveLocal(),Promise.resolve()),
+ reset:()=>root?root.child("games").remove():(games={},saveLocal(),Promise.resolve())
+};
+function errText(e){const c=String(e&&(e.code||e.message)||"");if(/permission/i.test(c))return"保存が許可されませんでした。Firebaseのルール設定を確かめてください";return"保存できませんでした。通信状態を確かめて、もう一度押してください"}
+let noticeT;function say(s){notice=s;renderHeader();clearTimeout(noticeT);noticeT=setTimeout(()=>{notice="";renderHeader()},5000)}
+/* ---- rendering ---- */
+function renderHeader(){
+ const n=gamesIn(period).length;$("pLabel").textContent=periodName()+"の対局";$("pDone").textContent=n;
+ $("ruleLine").innerHTML=[`${jp(cfg.mochi)}点持ち ${jp(cfg.kaeshi)}点返し`,`ウマ ${esc(umaLabel())}`,`オカ ${fmtPt(4*(cfg.kaeshi-cfg.mochi)/1000)}`,"飛びなし",rndName[cfg.round]].map(s=>`<span class="chip">${s}</span>`).join("");
+ const st=$("status"),off=mode==="ready"&&!online;st.className="status"+(errMsg||off||mode==="local"?" e":notice?" ok":"");
+ st.textContent=errMsg?"＊"+errMsg:notice?notice:mode==="loading"?"読み込み中…":mode==="local"?"＊Firebaseにつながっていません。今はこの端末だけに保存されます。":off?"＊オフラインです。つながると自動で保存され、最新の結果に更新されます。":"リンクを知っている人なら誰でも入力できます。入力した結果はすぐに全員の画面へ反映されます。";
+}
+function renderPeriods(){$("periods").innerHTML=PERIODS.map(([k,t])=>`<button type="button" class="bt line sm" data-per="${k}" aria-pressed="${k===period}">${t}</button>`).join("")}
+function renderBoard(){
+ const ids=gamesIn(period),S=stats(ids),order=Object.values(S).sort(cmp),max=Math.max(20,...order.map(s=>Math.abs(s.total)));
+ $("board").innerHTML=order.length?order.map((s,i)=>{
+  const w=(Math.abs(s.total)/max*50).toFixed(2);
+  const bar=s.total>0?`<i class="pos" style="left:50%;width:${w}%"></i>`:s.total<0?`<i class="neg" style="right:50%;width:${w}%"></i>`:"";
+  const avg=((s.r[0]+2*s.r[1]+3*s.r[2]+4*s.r[3])/s.n).toFixed(2),open=openRows.has(s.p);
+  const det=s.res.map(r=>`<li><b>${period==="today"?r.no+"半荘目":fmtDate(r.at)}</b><span>${r.rank}着</span><span class="num">${fmtSc(r.score)}</span><span class="num${r.pt<0?" m":""}">${fmtPt(r.pt)}</span></li>`).join("");
+  return`<tr class="${i===0?"lead":""}"><td class="c-rk num">${i+1}</td><td><span class="ncell"><button type="button" class="nb" data-p="${s.p}" aria-expanded="${open}" aria-controls="det-${s.p}">${tile(s.p)}${nmHTML(s.p)}<small>${s.n}戦</small></button></span></td><td class="c-pt num${s.total<0?" m":""}">${fmtPt(s.total)}</td><td class="c-bar"><span class="bar">${bar}</span></td><td class="c-r num">${s.r.join("-")}</td><td class="c-av num">${avg}</td></tr><tr class="det" id="det-${s.p}"${open?"":" hidden"}><td colspan="6"><ul>${det}</ul></td></tr>`;
+ }).join(""):`<tr><td colspan="6" class="empty">${period==="today"?"今日の対局はまだありません。":"この期間の対局はまだありません。"}</td></tr>`;
+ $("boardHint").textContent=order.length?"名前を押すと各半荘の成績が開きます。合計が同じときは、トップ回数、ラスの少なさ、最高得点の順で比べます。":"右の点数入力から半荘ごとの点数を入れると、ここに順位が出ます。「今日」は朝5時で切り替わります。";
+}
+function defaultPick(){const ms=mids(),last=gamesIn("all").slice(-1)[0],lp=last?games[last].players:[];return lp.length===4&&lp.every(p=>cfg.members[p])?lp.slice():ms.slice(0,4)}
+function scoreRows(key,ids,d){return ids.map(id=>`<div class="ir" data-p="${id}"><label class="who" for="in-${key}-${id}">${tile(id)}${nmHTML(id)}</label><span class="ig"><button type="button" class="sg" data-act="sign" data-p="${id}" aria-label="${esc(nm(id))}の点数のプラスとマイナスを切り替え">±</button><input id="in-${key}-${id}" data-p="${id}" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="25000" value="${esc(d.s[id]||"")}"></span><span class="res"></span></div>`).join("")+'<div class="sum" aria-live="polite"></div><div class="tie"></div>'}
+function check(ids,d){
+ const vals={},target=4*cfg.mochi;let filled=0;const bad=[];
+ ids.forEach(p=>{const raw=String(d.s[p]||"").trim();if(!raw){vals[p]=null;return}const v=parse(raw);if(v===null){bad.push(p);vals[p]=NaN}else{vals[p]=v;filled++}});
+ const sum=ids.reduce((s,p)=>s+(Number.isFinite(vals[p])?vals[p]:0),0);
+ return{pl:ids,vals,filled,bad,sum,target,ok:ids.length===4&&!bad.length&&filled===4&&sum===target};
+}
+function updateBox(el,ids,d,tr){
+ if(!el||!el.querySelector(".ir"))return;const k=check(ids,d),{vals,filled,bad,sum,target}=k;
+ const sumEl=el.querySelector(".sum"),tieEl=el.querySelector(".tie");
+ el.querySelectorAll(".ir").forEach(r=>{const p=r.dataset.p,inv=bad.includes(p)||(tr&&vals[p]===null)||(tr&&filled===4&&sum!==target);r.querySelector("input").setAttribute("aria-invalid",String(!!inv));r.querySelector(".res").innerHTML=""});
+ tieEl.innerHTML="";
+ if(bad.length)sumEl.innerHTML=`<span class="w">＊${bad.map(p=>esc(nm(p))).join("、")}の点数は数字で入力してください</span>`;
+ else if(filled===4&&sum===target){
+  const c=calc(ids,vals,d.prio,cfg);
+  ids.forEach(p=>{el.querySelector(`.ir[data-p="${p}"] .res`).innerHTML=`<b>${c.rank[p]}着</b><span class="num${c.pt[p]<0?" m":""}">${fmtPt(c.pt[p])}</span>`});
+  sumEl.innerHTML=`<span class="okk">合計 ${jp(sum)}点で一致しています</span>${ids.some(p=>vals[p]%100!==0)?'<span class="mu">100点未満の端数があります</span>':""}`;
+  tieEl.innerHTML=tieGroups(ids,vals).map(g=>{const o=g.slice().sort((a,b)=>d.prio.indexOf(a)-d.prio.indexOf(b));return`<div class="tg"><p>同点です。上家取りで上になる人を選んでください</p>${o.map((p,i)=>`<button type="button" class="bt line sm" data-act="tie" data-p="${p}" aria-pressed="${i===0}">${esc(nm(p))}</button>`).join('<span class="gt">＞</span>')}</div>`}).join("");
+ }else if(filled===4){const diff=target-sum;sumEl.innerHTML=`<span class="w">＊合計が ${fmtSc(sum)}点です。${diff>0?jp(diff)+"点足りません":jp(diff)+"点多すぎます"}（正しくは ${jp(target)}点）</span>`}
+ else if(filled===3){const miss=ids.find(p=>vals[p]===null),v=target-sum;sumEl.innerHTML=`<span class="mu">残りの${esc(nm(miss))}は ${fmtSc(v)}点</span><button type="button" class="bt tx" data-act="auto" data-p="${miss}" data-v="${v}">この点数を入れる</button>`}
+ else sumEl.innerHTML=tr?`<span class="w">＊4人分の点数を入力してください（合計 ${jp(target)}点）</span>`:`<span class="mu">4人の点数を入力してください（合計 ${jp(target)}点）</span>`;
+}
+function newHTML(){
+ const ms=mids();
+ if(ms.length<4)return`<article class="card" data-key="new"><header><h3>新しい半荘</h3></header><p class="note" style="margin-top:0">メンバーが${ms.length}人です。4人以上登録すると点数を入力できます。</p><div class="acts"><button type="button" class="bt fill" data-act="openset">メンバーを登録する</button></div></article>`;
+ pick=pick.filter(p=>cfg.members[p]);if(!pickTouched||!pick.length)pick=defaultPick();
+ const no=gamesIn("today").length+1;
+ return`<article class="card" data-key="new"><header><h3>新しい半荘<small class="hno">今日の${no}半荘目</small></h3></header>
+  <div class="pickbox"><p class="lb2">打つ4人（${pick.length}/4）</p><div class="ychips">${ms.map(id=>`<button type="button" class="bt line sm" data-act="pick" data-p="${id}" aria-pressed="${pick.includes(id)}">${esc(nm(id))}</button>`).join("")}</div>${pickMsg?`<p class="note">${esc(pickMsg)}</p>`:""}</div>
+  ${pick.length===4?scoreRows("new",pick,nd)+`<div class="acts"><button type="button" class="bt fill" data-act="save">確定する</button></div>`:`<p class="note">あと${4-pick.length}人選んでください。</p>`}<p class="err" role="alert">${esc(ndErr)}</p></article>`;
+}
+function histCard(gid,no){
+ const g=games[gid];
+ if(edit&&edit.id===gid)return`<article class="card" data-key="${gid}"><header><h3>${no}</h3><span class="chip ed">修正中</span></header>${scoreRows(gid,g.players,edit)}<div class="acts"><button type="button" class="bt fill" data-act="save">修正を保存</button><button type="button" class="bt line" data-act="cancel">キャンセル</button></div><p class="err" role="alert">${esc(histErr[gid]||"")}</p></article>`;
+ const c=calc(g.players,g.scores,g.prio,cfg);
+ const acts=confirmDel===gid?'<div class="acts"><p class="q">この半荘を削除しますか？元に戻せません。</p><button type="button" class="bt fill dng sm" data-act="delyes">削除する</button><button type="button" class="bt line sm" data-act="delno">やめる</button></div>':'<div class="acts"><button type="button" class="bt line sm" data-act="edit">修正する</button><button type="button" class="bt tx dng" data-act="del">削除</button></div>';
+ return`<article class="card" data-key="${gid}"><header><h3>${no}</h3><span class="chip">${fmtDate(g.at)}</span></header><div>${c.order.map(p=>`<div class="sr"><span class="r">${c.rank[p]}着</span>${who(p)}<span class="sc num">${fmtSc(g.scores[p])}</span><span class="pt num${c.pt[p]<0?" m":""}">${fmtPt(c.pt[p])}</span></div>`).join("")}</div>${acts}<p class="err" role="alert">${esc(histErr[gid]||"")}</p></article>`;
+}
+function renderInput(){
+ const box=$("inputBox"),a=document.activeElement,typing=a&&a.tagName==="INPUT"&&box.contains(a)?a.closest(".card"):null;
+ const ids=gamesIn(period).slice().reverse(),shown=showAll?ids:ids.slice(0,20),total=ids.length;
+ const hist=shown.map((gid,i)=>histCard(gid,period==="today"?`${total-i}半荘目`:`${fmtDate(games[gid].at)} の半荘`)).join("")+(ids.length>shown.length?`<div class="acts"><button type="button" class="bt line" data-act="more">残り${ids.length-shown.length}件を表示</button></div>`:"");
+ const histHTML=`<h2 class="h2b">${periodName()}の記録</h2>${ids.length?`<div class="cards">${hist}</div>`:`<p class="note">${periodName()}の記録はまだありません。</p>`}`;
+ if(!typing){box.innerHTML=`<div id="newWrap">${newHTML()}</div><div id="histWrap">${histHTML}</div>`}
+ else if(typing.dataset.key==="new"){$("histWrap").innerHTML=histHTML}
+ else{$("newWrap").innerHTML=newHTML();box.querySelectorAll("#histWrap .card").forEach(el=>{const k=el.dataset.key;if(el!==typing&&games[k]){const i=ids.indexOf(k);el.outerHTML=histCard(k,period==="today"?`${total-i}半荘目`:`${fmtDate(games[k].at)} の半荘`)}})}
+ updateBox(box.querySelector('[data-key="new"]'),pick,nd,ndTried);
+ if(edit&&games[edit.id])updateBox(box.querySelector(`[data-key="${edit.id}"]`),games[edit.id].players,edit,edit.tried);
+ const sb=box.querySelector('[data-key="new"] [data-act="save"]');if(sb){sb.setAttribute("aria-busy",String(ndSaving));sb.textContent=ndSaving?"保存中…":"確定する"}
+}
+/* ---- settings ---- */
+const toForm=c=>({members:{...c.members},mochi:String(c.mochi),kaeshi:String(c.kaeshi),uma:c.uma.map(String),round:c.round});
+const usedIds=()=>new Set(Object.values(games).flatMap(g=>g.players));
+function fromForm(f){
+ const errs=[],c=cleanCfg({}),used=usedIds();
+ Object.keys(f.members).forEach(k=>{const v=String(f.members[k]||"").trim();if(v)c.members[k]=v.slice(0,16);else if(used.has(k))errs.push("対局の記録があるメンバーの名前は空にできません")});
+ const mo=parse(f.mochi),ka=parse(f.kaeshi);if(mo===null||mo<=0)errs.push("持ち点は数字で入力してください");else c.mochi=mo;if(ka===null||ka<=0)errs.push("返しは数字で入力してください");else c.kaeshi=ka;
+ const um=f.uma.map(s=>{const t=String(s).normalize("NFKC").replace(/[ー−–—]/g,"-").trim();return t===""||t==="-"?NaN:Number(t)});
+ if(um.some(x=>!Number.isFinite(x)))errs.push("ウマは数字で入力してください");else{const s=um.reduce((a,b)=>a+b,0);if(Math.abs(s)>1e-9)errs.push(`ウマの合計が ${s>0?"+":""}${s} です。合計が0になるように入力してください`);else c.uma=um}
+ c.round=f.round;return{c,errs:[...new Set(errs)]};
+}
+const formDirty=()=>!!cfgDraft&&(JSON.stringify(fromForm(cfgDraft).c)!==JSON.stringify(cfg)||fromForm(cfgDraft).errs.length>0);
+function nextId(f){let m=0;[...Object.keys(cfg.members),...Object.keys(f.members),...usedIds()].forEach(k=>{const n=+k.slice(1);if(n>m)m=n});return"m"+(m+1)}
+function renderSettings(){
+ const box=$("setBody");$("setSum").textContent=`メンバー ${mids().length}人　ウマ ${umaLabel()}`;
+ if(mode==="loading"){if(setMode!=="ro"){setMode="ro";box.innerHTML='<p class="note">読み込み中…</p>'}return}
+ const f=cfgDraft||toForm(cfg),used=usedIds(),mk=Object.keys(f.members).sort((a,b)=>+a.slice(1)-+b.slice(1)),sig="ed:"+mk.join(",")+":"+mk.map(k=>used.has(k)?1:0).join("");
+ if(setMode!==sig){setMode=sig;box.innerHTML=`<p class="note" style="margin-top:0">変更したら下の「設定を保存する」を押してください。入力済みの素点から計算し直します。</p><div class="setgrid">
+  <div class="panel"><h3>メンバー</h3><p class="note">ここに登録した人から、半荘ごとに打つ4人を選びます。</p><div class="mlist">${mk.map(k=>`<div class="mrow"><input id="mem-${k}" data-mem="${k}" maxlength="16" autocomplete="off" placeholder="名前" aria-label="メンバーの名前">${used.has(k)?'<small>記録あり</small>':`<button type="button" class="bt tx dng" data-act="memdel" data-k="${k}">削除</button>`}</div>`).join("")}</div><div class="acts"><button type="button" class="bt line sm" data-act="memadd">＋ メンバーを追加</button></div></div>
+  <div class="panel"><h3>ルール</h3>
+   <div class="fc fr2"><label>持ち点<input id="mochi" inputmode="numeric" autocomplete="off"></label><label>返し<input id="kaeshi" inputmode="numeric" autocomplete="off"></label></div>
+   <p class="note" id="okaLine"></p>
+   <fieldset><legend>ウマ</legend><div class="seg">${PRESETS.map(([k])=>`<button type="button" class="bt line sm" data-uma="${k}" aria-pressed="false">${k}${k==="10-30"?"（Mリーグ）":""}</button>`).join("")}</div>
+    <div class="uma4"><label>1着<input id="u0" autocomplete="off"></label><label>2着<input id="u1" autocomplete="off"></label><label>3着<input id="u2" autocomplete="off"></label><label>4着<input id="u3" autocomplete="off"></label></div></fieldset>
+   <fieldset><legend>端数処理</legend><p class="sup">2〜4着を丸め、トップは合計がゼロになるように調整します。</p><div class="seg"><label class="rd"><input type="radio" name="rnd" value="none">なし（0.1pt単位）</label><label class="rd"><input type="radio" name="rnd" value="gosha">五捨六入</label><label class="rd"><input type="radio" name="rnd" value="shisha">四捨五入</label></div></fieldset>
+   <div class="reset" id="resetBox"></div>
+  </div></div><div class="savebar" id="saveBar"></div>`}
+ const a=document.activeElement,set=(el,v)=>{if(el&&el!==a)el.value=v};
+ mk.forEach(k=>set($("mem-"+k),f.members[k]||""));set($("mochi"),f.mochi);set($("kaeshi"),f.kaeshi);f.uma.forEach((v,i)=>set($("u"+i),v));
+ box.querySelectorAll("[data-uma]").forEach(b=>b.setAttribute("aria-pressed",String(PRESETS.find(x=>x[0]===b.dataset.uma)[1].join()===f.uma.map(Number).join())));
+ box.querySelectorAll('input[name="rnd"]').forEach(r=>r.checked=r.value===f.round);
+ const mo=parse(f.mochi),ka=parse(f.kaeshi);$("okaLine").textContent=mo&&ka?`オカ（トップ賞）は ${fmtPt(4*(ka-mo)/1000)}。4人の合計は ${jp(4*mo)}点になります。`:"";
+ $("resetBox").innerHTML=resetAsk?'<p>対局の記録をすべて削除します。元に戻せません。</p><button type="button" class="bt fill dng sm" data-act="resetyes">すべて削除する</button><button type="button" class="bt line sm" data-act="resetno">やめる</button>':'<button type="button" class="bt tx dng" data-act="reset">対局の記録をすべて削除</button>';
+ const sb=$("saveBar");sb.hidden=!formDirty()&&!setErr;
+ sb.innerHTML=`<div class="wrap sbi">${setErr?`<p class="err" role="alert">＊${esc(setErr)}</p>`:""}<p class="sbt">${setSaving?"保存中…":"未保存の変更があります"}</p><button type="button" class="bt fill" data-act="savecfg">設定を保存する</button><button type="button" class="bt tx" data-act="discard">変更を取り消す</button></div>`;
+}
+function onData(){renderHeader();renderPeriods();renderBoard();renderInput();renderSettings()}
+/* ---- events ---- */
+$("periods").addEventListener("click",e=>{const b=e.target.closest("[data-per]");if(!b)return;period=b.dataset.per;showAll=false;edit=null;confirmDel=null;stash();onData()});
+$("board").addEventListener("click",e=>{const b=e.target.closest(".nb");if(!b)return;const p=b.dataset.p,open=!openRows.has(p);open?openRows.add(p):openRows.delete(p);b.setAttribute("aria-expanded",String(open));$("det-"+p).hidden=!open;stash()});
+const ib=$("inputBox");
+const ctx=el=>{const card=el.closest("[data-key]");if(!card)return null;const key=card.dataset.key;if(key==="new")return{key,card,ids:pick,d:nd};if(edit&&edit.id===key&&games[key])return{key,card,ids:games[key].players,d:edit};return{key,card,ids:null,d:null}};
+ib.addEventListener("input",e=>{const t=e.target;if(t.tagName!=="INPUT")return;const c=ctx(t);if(!c||!c.d)return;c.d.s[t.dataset.p]=t.value;stash();updateBox(c.card,c.ids,c.d,c.key==="new"?ndTried:edit.tried)});
+ib.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;e.preventDefault();const ins=[...e.target.closest(".card").querySelectorAll("input")],i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else{const c=ctx(e.target);if(c)save(c)}});
+ib.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const act=b.dataset.act,c=ctx(b);
+ if(act==="openset"){$("setDet").open=true;stash();$("settings").scrollIntoView({behavior:"smooth"});return}
+ if(act==="more"){showAll=true;renderInput();return}
+ if(!c)return;
+ if(act==="pick"){const p=b.dataset.p;pickTouched=true;pickMsg="";if(pick.includes(p))pick=pick.filter(x=>x!==p);else if(pick.length<4)pick=[...pick,p];else pickMsg="選べるのは4人までです。外す人を先にタップしてください。";nd.prio=pick.slice();stash();renderInput();return}
+ if(act==="sign"||act==="auto"){if(!c.d)return;const p=b.dataset.p,inp=$("in-"+c.key+"-"+p);let v;if(act==="auto")v=b.dataset.v;else{const raw=String(c.d.s[p]||"").trim(),n=parse(raw);v=n!==null?String(-n):raw.startsWith("-")?raw.slice(1):"-"+raw}c.d.s[p]=v;inp.value=v;stash();updateBox(c.card,c.ids,c.d,c.key==="new"?ndTried:edit.tried);if(act==="sign")inp.focus();return}
+ if(act==="tie"){if(!c.d)return;const k=check(c.ids,c.d),p=b.dataset.p,g=tieGroups(c.ids,k.vals).find(g=>g.includes(p));if(!g)return;if(c.d.prio.length!==4)c.d.prio=c.ids.slice();const pr=c.d.prio.filter(x=>x!==p),at=Math.min(...g.filter(x=>x!==p).map(x=>pr.indexOf(x)));pr.splice(at,0,p);c.d.prio=pr;stash();updateBox(c.card,c.ids,c.d,c.key==="new"?ndTried:edit.tried);return}
+ if(act==="save"){save(c);return}
+ if(act==="edit"){const g=games[c.key];edit={id:c.key,s:Object.fromEntries(g.players.map(p=>[p,String(g.scores[p])])),prio:g.prio.slice(),tried:false};confirmDel=null;histErr[c.key]=""}
+ else if(act==="cancel"){edit=null;histErr[c.key]=""}
+ else if(act==="del"||act==="delno")confirmDel=act==="del"?c.key:null;
+ else if(act==="delyes"){const id=c.key,prev=games[id];confirmDel=null;delete games[id];store.delGame(id).then(()=>say("半荘の記録を削除しました。")).catch(err=>{games[id]=prev;histErr[id]="＊"+errText(err);onData()})}
+ stash();onData()});
+function save(c){
+ if(c.key==="new"){
+  if(ndSaving)return;const k=check(pick,nd);
+  if(!k.ok){ndTried=true;updateBox(c.card,pick,nd,true);const f=c.card.querySelector('input[aria-invalid="true"]');if(f)f.focus();return}
+  if(nd.prio.length!==4||!pick.every(p=>nd.prio.includes(p)))nd.prio=pick.slice();
+  const g=cleanGame({players:pick,scores:Object.fromEntries(pick.map(p=>[p,k.vals[p]])),prio:nd.prio,at:Date.now()}),keep=nd;
+  ndSaving=true;ndErr="";nd={s:{},prio:pick.slice()};ndTried=false;const ae=document.activeElement;if(ae&&c.card.contains(ae))ae.blur();
+  const no=gamesIn("today").length+1,p=store.addGame(g);onData();
+  p.then(()=>{ndSaving=false;stash();onData();say(`今日の${no}半荘目を保存しました。`)}).catch(err=>{ndSaving=false;nd=keep;ndErr="＊"+errText(err);onData()});
+ }else if(edit&&edit.id===c.key){
+  const id=c.key,g0=games[id],k=check(g0.players,edit);
+  if(!k.ok){edit.tried=true;updateBox(c.card,g0.players,edit,true);return}
+  const g=cleanGame({players:g0.players,scores:Object.fromEntries(g0.players.map(p=>[p,k.vals[p]])),prio:edit.prio.length===4?edit.prio:g0.prio,at:g0.at}),keep=edit;
+  edit=null;games[id]=g;const ae=document.activeElement;if(ae&&c.card.contains(ae))ae.blur();onData();
+  store.setGame(id,g).then(()=>say("修正を保存しました。")).catch(err=>{games[id]=g0;edit=keep;histErr[id]="＊"+errText(err);onData()});
+ }
+}
+const setEl=$("settings");
+setEl.addEventListener("input",e=>{const t=e.target,f=cfgDraft||toForm(cfg);
+ if(t.dataset.mem)f.members[t.dataset.mem]=t.value.slice(0,16);
+ else if(t.id==="mochi"||t.id==="kaeshi")f[t.id]=t.value;
+ else if(/^u[0-3]$/.test(t.id))f.uma[+t.id[1]]=t.value;
+ else if(t.name==="rnd")f.round=t.value;
+ else return;cfgDraft=f;setErr="";stash();renderSettings()});
+setEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.uma){const f=cfgDraft||toForm(cfg);f.uma=PRESETS.find(x=>x[0]===b.dataset.uma)[1].map(String);cfgDraft=f;setErr="";stash();renderSettings();return}
+ const act=b.dataset.act;
+ if(act==="memadd"){const f=cfgDraft||toForm(cfg),k=nextId(f);f.members[k]="";cfgDraft=f;stash();renderSettings();const i=$("mem-"+k);if(i)i.focus()}
+ else if(act==="memdel"){const f=cfgDraft||toForm(cfg);delete f.members[b.dataset.k];cfgDraft=f;stash();renderSettings()}
+ else if(act==="reset"||act==="resetno"){resetAsk=act==="reset";renderSettings()}
+ else if(act==="discard"){cfgDraft=null;setErr="";stash();renderSettings()}
+ else if(act==="savecfg"){if(setSaving)return;const{c,errs}=fromForm(cfgDraft||toForm(cfg));if(errs.length){setErr=errs.join("。");renderSettings();return}setSaving=true;setErr="";renderSettings();
+  store.setCfg(c).then(()=>{setSaving=false;cfgDraft=null;if(!root)cfg=c;stash();onData();say("設定を保存しました。")}).catch(err=>{setSaving=false;setErr=errText(err);onData()})}
+ else if(act==="resetyes"){resetAsk=false;store.reset().then(()=>{edit=null;stash();onData();say("対局の記録をすべて削除しました。")}).catch(err=>{errMsg=errText(err);onData()})}});
+let msgT;function flash(s){$("copyMsg").textContent=s;clearTimeout(msgT);msgT=setTimeout(()=>$("copyMsg").textContent="",2500)}
+$("copy").addEventListener("click",async()=>{const ids=gamesIn(period),S=stats(ids),order=Object.values(S).sort(cmp),lines=[`麻雀 成績（${periodName()}・${ids.length}半荘）`,...order.map((s,i)=>`${i+1}位 ${nm(s.p)} ${fmtPt(s.total)}（${s.n}戦）`),`ルール：${cfg.mochi}持ち${cfg.kaeshi}返し ウマ${umaLabel()} 飛びなし`];try{await navigator.clipboard.writeText(lines.join("\n"));flash("コピーしました")}catch(e){flash("コピーできませんでした")}});
+/* ---- 点数計算：翻数は数字で、符は質問に答えて ---- */
+const WAITS=[["ryanmen","両面",0],["shanpon","シャンポン",0],["kanchan","嵌張（カンチャン）",2],["penchan","辺張（ペンチャン）",2],["tanki","単騎",2]];
+const HEADS=[["none","数牌・オタ風",0],["yaku","役牌（三元牌・場風・自風）",2],["double","連風牌（場風かつ自風）",4]];
+const MELDS=[["mink","明刻","ポンした",[2,4]],["ank","暗刻","鳴かずに",[4,8]],["minkan","明槓","鳴いてカン",[8,16]],["ankan","暗槓","自分でカン",[16,32]]];
+const FORMS=[["normal","ふつうの形"],["pinfu","平和"],["chiitoi","七対子"]];
+const zeroMelds=()=>({mink:[0,0],ank:[0,0],minkan:[0,0],ankan:[0,0]});
+const CDEF=()=>({oya:false,tsumo:false,menzen:true,honba:0,han:1,form:"normal",wait:"ryanmen",head:"none",melds:zeroMelds()});
+let calcS=CDEF(),calcRule={kiriage:false},view="board";
+try{const r=JSON.parse(localStorage.getItem("mj10-calcrule")||"null");if(r)calcRule={kiriage:r.kiriage===true}}catch(e){}
+function cleanCalc(x){
+ const c=CDEF();if(!x||typeof x!=="object")return c;
+ c.oya=x.oya===true;c.tsumo=x.tsumo===true;c.menzen=x.menzen!==false;
+ const n=(v,lo,hi)=>Number.isInteger(v)?Math.min(hi,Math.max(lo,v)):lo;
+ c.honba=n(x.honba,0,20);c.han=n(x.han,1,13);
+ if(FORMS.some(f=>f[0]===x.form))c.form=x.form;if(WAITS.some(w=>w[0]===x.wait))c.wait=x.wait;if(HEADS.some(h=>h[0]===x.head))c.head=x.head;
+ if(x.melds&&typeof x.melds==="object")MELDS.forEach(([k])=>{const a=x.melds[k];if(Array.isArray(a))c.melds[k]=[n(a[0],0,4),n(a[1],0,4)]});
+ return c;
+}
+const meldCount=()=>MELDS.reduce((a,[k])=>a+calcS.melds[k][0]+calcS.melds[k][1],0);
+function scoreOf(han,fu){
+ let base,label="";
+ if(han>=13){base=8000;label="役満"}else if(han>=11){base=6000;label="三倍満"}else if(han>=8){base=4000;label="倍満"}else if(han>=6){base=3000;label="跳満"}else if(han>=5){base=2000;label="満貫"}
+ else{base=fu*Math.pow(2,han+2);if(base>=2000){base=2000;label="満貫"}else if(calcRule.kiriage&&((han===4&&fu===30)||(han===3&&fu===60))){base=2000;label="満貫（切り上げ）"}}
+ return{base,label};
+}
+function payOf(base,oya,tsumo,honba){
+ const c=x=>Math.ceil(x/100)*100;
+ if(!tsumo){const p=c(base*(oya?6:4));return{ron:p,hb:300*honba,total:p+300*honba,chant:jp(p)}}
+ if(oya){const e=c(base*2);return{all:e,hb:100*honba,total:(e+100*honba)*3,chant:jp(e)+"オール"}}
+ const ko=c(base),oy=c(base*2);return{ko,oy,hb:100*honba,total:ko*2+oy+300*honba,chant:jp(ko)+"・"+jp(oy)};
+}
+function calcHand(){
+ const s=calcS,r={fuItems:[],warn:[],han:s.han,fu:0,fuRaw:0,fuNote:"",showFu:false},form=s.menzen?s.form:"normal";
+ if(s.han>=5)r.fuNote="5翻以上（満貫以上）は、符に関係なく点数が決まります。";
+ else if(form==="pinfu"){if(s.tsumo){r.fu=20;r.fuItems=[["平和ツモは20符で固定",20]];if(s.han<2)r.warn.push("平和ツモは門前ツモと合わせて2翻以上になります")}else{r.fu=30;r.fuItems=[["副底",20],["門前ロン",10]]}}
+ else if(form==="chiitoi"){r.fu=25;r.fuItems=[["七対子は25符で固定",25]];if(s.han<2)r.warn.push("七対子だけで2翻あるので、2翻以上になります")}
+ else{
+  r.showFu=true;r.fuItems.push(["副底",20]);
+  if(s.menzen&&!s.tsumo)r.fuItems.push(["門前ロン",10]);
+  if(s.tsumo)r.fuItems.push(["ツモ",2]);
+  const w=WAITS.find(x=>x[0]===s.wait);if(w&&w[2])r.fuItems.push(["待ち："+w[1],w[2]]);
+  const h=HEADS.find(x=>x[0]===s.head);if(h&&h[2])r.fuItems.push(["雀頭："+h[1],h[2]]);
+  MELDS.forEach(([k,nmm,,f])=>[0,1].forEach(i=>{const c=s.melds[k][i];if(c)r.fuItems.push([`${nmm}（${i?"1・9・字牌":"2〜8の牌"}）×${c}`,f[i]*c])}));
+  r.fuRaw=r.fuItems.reduce((a,x)=>a+x[1],0);r.fu=Math.ceil(r.fuRaw/10)*10;
+  if(!s.menzen&&r.fu===20){r.fu=30;r.fuNote="鳴いた手で20符のときは30符として数えます。"}
+ }
+ const sc=scoreOf(r.han,r.fu);r.base=sc.base;r.label=sc.label;r.pay=payOf(sc.base,s.oya,s.tsumo,s.honba);
+ return r;
+}
+const segBtn=(k,v,cur,txt)=>`<button type="button" class="bt line sm" data-k="${k}:${v}" aria-pressed="${String(cur)===String(v)}">${txt}</button>`;
+const stepper=(k,val,txt)=>`<span class="stpl"><span>${txt}</span><span class="stp"><button type="button" data-k="${k}:-" aria-label="${txt}を1つ減らす">−</button><output aria-live="polite">${val}</output><button type="button" data-k="${k}:+" aria-label="${txt}を1つ増やす">＋</button></span></span>`;
+function renderCalcIn(r){
+ const s=calcS;let h=`<h2>点数計算</h2><p class="note" style="margin-top:0">翻数と手の形を選ぶと、点数と支払いを出します。</p>
+ <div class="cs"><h3>状況</h3>
+  <div class="row"><span class="rl">和了した人</span>${segBtn("oya",0,+s.oya,"子")}${segBtn("oya",1,+s.oya,"親")}</div>
+  <div class="row"><span class="rl">和了の仕方</span>${segBtn("tsumo",0,+s.tsumo,"ロン")}${segBtn("tsumo",1,+s.tsumo,"ツモ")}</div>
+  <div class="row"><span class="rl">鳴き</span>${segBtn("menzen",1,+s.menzen,"なし")}${segBtn("menzen",0,+s.menzen,"あり")}</div>
+  <div class="stps">${stepper("honba",s.honba,"本場")}</div>
+ </div>
+ <div class="cs"><h3>翻数</h3><p class="sup">役とドラ（赤ドラ・裏ドラを含む）を合わせた数です。</p><div class="hanchips">${Array.from({length:13},(_,i)=>segBtn("han",i+1,s.han,i===12?"13+":String(i+1))).join("")}</div></div>
+ <div class="cs"><h3>符（手の形）</h3>`;
+ if(s.han>=5)h+=`<p class="note">${r.fuNote}</p>`;
+ else{
+  if(s.menzen)h+=`<div class="ygroup"><h4>手の形</h4><div class="ychips">${FORMS.map(f=>segBtn("form",f[0],s.form,f[1])).join("")}</div></div>`;
+  if(!r.showFu)h+=`<p class="note">${s.form==="pinfu"?"平和なので、符は自動で決まります（ツモ20符・ロン30符）。":"七対子なので、符は25符で固定です。"}</p>`;
+  else h+=`<div class="ygroup"><h4>待ちの形</h4><div class="ychips">${WAITS.map(w=>segBtn("wait",w[0],s.wait,w[1]+(w[2]?`<small>+${w[2]}符</small>`:""))).join("")}</div></div>
+   <div class="ygroup"><h4>雀頭（アタマ）</h4><div class="ychips">${HEADS.map(x=>segBtn("head",x[0],s.head,x[1]+(x[2]?`<small>+${x[2]}符</small>`:""))).join("")}</div></div>
+   <div class="ygroup"><h4>刻子・槓子の数</h4><p class="sup">シャンポン待ちをロンで和了してできた刻子は明刻として数えます。順子（チー）は0符です。</p>
+   <div class="scroll"><table class="mtab"><thead><tr><th scope="col">種類</th><th scope="col">2〜8の牌</th><th scope="col">1・9・字牌</th></tr></thead><tbody>${MELDS.map(([k,nmm,sub,f])=>`<tr><th scope="row">${nmm}<small>${sub}</small><small>${f[0]}・${f[1]}符</small></th><td>${stepper("m:"+k+":0",s.melds[k][0],nmm+" 2〜8の牌")}</td><td>${stepper("m:"+k+":1",s.melds[k][1],nmm+" 1・9・字牌")}</td></tr>`).join("")}</tbody></table></div></div>`;
+ }
+ h+=`</div><details class="cs crule"><summary>計算ルール</summary><label class="cb"><input type="checkbox" id="rKiri"${calcRule.kiriage?" checked":""}><span><b>切り上げ満貫</b><small>30符4翻・60符3翻を満貫として扱います。</small></span></label></details>
+ <div class="row" style="margin-top:20px"><button type="button" class="bt tx" data-k="reset">入力をリセット</button></div>`;
+ return h;
+}
+const calcTitle=()=>`${calcS.oya?"親":"子"}の${calcS.tsumo?"ツモ":"ロン"}`;
+const hanLabel=r=>r.label?(r.han>=13?"13翻以上 役満":`${r.han}翻 ${r.label}`):`${r.fu}符 ${r.han}翻`;
+function renderCalcOut(r){
+ const s=calcS,p=r.pay,hb=s.honba,warn=r.warn.length?`<div class="cwarn">${r.warn.map(w=>`<p>＊${w}</p>`).join("")}</div>`:"";let pay="";
+ if(!s.tsumo)pay=`<p>放銃した人が <b class="num">${jp(p.ron+p.hb)}</b>点 払う</p>${hb?`<p class="sub2">${jp(p.ron)}点 ＋ ${hb}本場 ${jp(p.hb)}点</p>`:""}`;
+ else if(s.oya)pay=`<p>子3人がそれぞれ <b class="num">${jp(p.all+p.hb)}</b>点 払う</p>${hb?`<p class="sub2">${jp(p.all)}点 ＋ ${hb}本場 ${jp(p.hb)}点（1人あたり）</p>`:""}`;
+ else pay=`<p>親が <b class="num">${jp(p.oy+p.hb)}</b>点、子2人が <b class="num">${jp(p.ko+p.hb)}</b>点ずつ 払う</p>${hb?`<p class="sub2">${hb}本場で1人あたり ${jp(p.hb)}点ずつ上乗せ</p>`:""}`;
+ const brk=r.han<5&&r.fuItems.length?`<div class="brk"><h4>符の内訳</h4><ul>${r.fuItems.map(x=>`<li><span>${x[0]}</span><span class="num">${x[1]}符</span></li>`).join("")}<li class="tot"><span>合計</span><span>${r.fuRaw&&r.fuRaw!==r.fu?`${r.fuRaw}符 → 切り上げて ${r.fu}符`:r.fu+"符"}</span></li></ul>${r.fuNote?`<p class="note">${r.fuNote}</p>`:""}</div>`:"";
+ return`<div class="ccard"><p class="ctitle">${calcTitle()}　受け取る合計</p><p class="cbig num">${jp(p.total)}<span>点</span></p><p class="clabel">${hanLabel(r)}</p><p class="chant">申告：「${p.chant}」</p><div class="cpay">${pay}</div>${warn}${brk}</div>`;
+}
+function renderCalc(){
+ if(view!=="calc")return;const r=calcHand(),a=document.activeElement,k=a&&a.dataset?a.dataset.k:null;
+ $("calcIn").innerHTML=renderCalcIn(r);$("calcOut").innerHTML=renderCalcOut(r);
+ $("calcBar").innerHTML=`<span class="cbn num">${jp(r.pay.total)}<small>点</small></span><span class="cbl">${calcTitle()}・${hanLabel(r)}</span><button type="button" class="bt tx" data-k="tores">内訳</button>`;
+ if(k){const el=$("calcView").querySelector(`[data-k="${k}"]`);if(el)el.focus({preventScroll:true})}
+}
+function calcAct(k){
+ const s=calcS,[a,b,c,d]=k.split(":");
+ if(a==="oya")s.oya=b==="1";else if(a==="tsumo")s.tsumo=b==="1";else if(a==="menzen")s.menzen=b==="1";
+ else if(a==="han")s.han=Math.min(13,Math.max(1,+b||1));else if(a==="form")s.form=b;else if(a==="wait")s.wait=b;else if(a==="head")s.head=b;
+ else if(a==="honba")s.honba=Math.min(20,Math.max(0,s.honba+(b==="+"?1:-1)));
+ else if(a==="m"){const i=+c,cur=s.melds[b][i];if(d==="+"&&meldCount()<4)s.melds[b][i]=cur+1;else if(d==="-"&&cur>0)s.melds[b][i]=cur-1}
+ else if(a==="reset")calcS=CDEF();
+ else if(a==="tores"){$("calcOut").scrollIntoView({behavior:"smooth",block:"start"});return}
+ stash();renderCalc();
+}
+function applyView(){
+ const h=location.hash;if(h==="#calc")view="calc";else if(h&&h!=="#")view="board";
+ $("cols").hidden=view==="calc";$("settings").hidden=view==="calc";$("calcView").hidden=view!=="calc";$("jump").hidden=view==="calc";
+ $("vtabs").querySelectorAll("a").forEach(x=>{if(x.dataset.v===view)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
+ stash();renderCalc();
+}
+window.addEventListener("hashchange",applyView);
+try{const barIO=new IntersectionObserver(es=>{$("calcBar").classList.toggle("gone",es[0].isIntersecting)},{threshold:.15});barIO.observe($("calcOut"))}catch(e){}
+$("calcView").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)calcAct(b.dataset.k)});
+$("calcView").addEventListener("change",e=>{if(e.target.id!=="rKiri")return;calcRule.kiriage=e.target.checked;try{localStorage.setItem("mj10-calcrule",JSON.stringify(calcRule))}catch(err){}renderCalc()});
+
+/* ---- boot ---- */
+const ss=unstash();
+if(ss){
+ if(PERIODS.some(p=>p[0]===ss.period))period=ss.period;
+ if(Array.isArray(ss.pick)){pick=ss.pick.filter(p=>MID.test(p)).slice(0,4);pickTouched=ss.pickTouched===true}
+ if(ss.nd&&typeof ss.nd.s==="object"){const s={};Object.keys(ss.nd.s).forEach(k=>{if(MID.test(k))s[k]=String(ss.nd.s[k]).slice(0,12)});nd={s,prio:Array.isArray(ss.nd.prio)?ss.nd.prio.filter(p=>MID.test(p)):[]}}
+ if(ss.edit&&GID.test(ss.edit.id)&&typeof ss.edit.s==="object"){const s={};Object.keys(ss.edit.s).forEach(k=>{if(MID.test(k))s[k]=String(ss.edit.s[k]).slice(0,12)});edit={id:ss.edit.id,s,prio:Array.isArray(ss.edit.prio)?ss.edit.prio.filter(p=>MID.test(p)):[],tried:false}}
+ calcS=cleanCalc(ss.calc);if(ss.view==="calc")view="calc";if(ss.setOpen===true)$("setDet").open=true;
+ if(Array.isArray(ss.open))ss.open.forEach(p=>{if(MID.test(p))openRows.add(p)});
+ if(ss.cfgDraft&&typeof ss.cfgDraft==="object"&&ss.cfgDraft.members&&Array.isArray(ss.cfgDraft.uma)){cfgDraft=ss.cfgDraft;$("setDet").open=true}
+}
+$("setDet").addEventListener("toggle",()=>stash());
+const FC=window.FIREBASE_CONFIG||{};
+if(FC.apiKey&&FC.databaseURL&&window.firebase){
+ try{
+  firebase.initializeApp(FC);const fdb=firebase.database();root=fdb.ref(PATH);
+  root.on("value",snap=>{const v=snap.val()||{};cfg=cleanCfg(v.cfg);games=cleanGames(v.games);if(edit&&!games[edit.id])edit=null;const first=mode==="loading";mode="ready";errMsg="";if(first&&mids().length<4)$("setDet").open=true;onData()},()=>{errMsg="データを読み込めませんでした。Firebaseのルール設定を確かめてください";renderHeader()});
+  fdb.ref(".info/connected").on("value",s=>{online=s.val()===true;renderHeader()});
+  setTimeout(()=>{if(mode==="loading"){errMsg="データに接続できません。表示が最新でない可能性があります";renderHeader()}},10000);
+ }catch(e){root=null;mode="local";loadLocal()}
+}else{mode="local";loadLocal();if(mids().length<4)$("setDet").open=true}
+onData();applyView();
+}
+</script>
+</body>
+</html>
