@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>第1回 Leo杯 成績表</title>
-<meta name="description" content="第1回 Leo杯（10人・2卓・5回戦）の成績表と点数計算">
+<meta name="description" content="第1回 Leo杯（11人・2卓・6回戦）の成績表と点数計算">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
@@ -253,7 +253,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
    <div class="chips" id="ruleLine"></div>
   </div>
   <div class="prog">
-   <div class="pl"><span>入力済み</span><span><b class="num" id="pDone">0</b> / <span id="pAll">10</span> 半荘</span></div>
+   <div class="pl"><span>入力済み</span><span><b class="num" id="pDone">0</b> / <span id="pAll">11</span> 半荘</span></div>
    <div class="track" aria-hidden="true"><i id="pBar" style="width:0%"></i></div>
    <div class="pa"><button type="button" id="copy" class="bt line sm">結果をコピー</button><a class="jump" href="#input" id="jump">各回の結果へ</a><span id="copyMsg" class="cm" aria-live="polite"></span></div>
   </div>
@@ -300,10 +300,11 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 <script src="firebase-config.js?v=2"></script>
 <script>
 {
-const P="ABCDEFGHIJ".split("");
-const SCHED=[["CEGI","DFHJ"],["AEGJ","BFHI"],["ACHI","BDGJ"],["ACFJ","BDEI"],["ADEH","BCFG"]].map(r=>r.map(t=>t.split("")));
+const P="ABCDEFGHIJK".split("");
+const SCHED=[["BCFI", "DEHK"], ["ACEJ", "BDGH"], ["ABIK", "EFGJ"], ["AFGH", "CDIJ"], ["ACGK", "BDEF"], ["HIJK"]].map(r=>r.map(t=>t.split("")));
+const NR=SCHED.length;
 const PRE=[];SCHED.forEach((r,ri)=>r.forEach((t,ti)=>PRE.push({id:"r"+(ri+1)+"t"+(ti+1),ri,players:t})));
-const FIN=["r6t1","r6t2"],IDRE=/^r[1-6]t[12]$/;
+const FIN=["r"+(NR+1)+"t1","r"+(NR+1)+"t2"],IDRE=new RegExp("^r[1-"+(NR+1)+"]t[12]$");
 const PRESETS=[["10-30",[30,10,-10,-30]],["10-20",[20,10,-10,-20]],["5-15",[15,5,-5,-15]],["5-10",[10,5,-5,-10]]];
 const DEF={names:{},mochi:25000,kaeshi:30000,uma:[30,10,-10,-30],round:"none",finals:false};
 const INIT={names:{A:"Jay",C:"Kaiyo"},mochi:25000,kaeshi:30000,uma:[20,10,-10,-20],round:"none",finals:false};
@@ -317,10 +318,11 @@ const label=p=>nm(p)||p;
 const jp=n=>Math.abs(n).toLocaleString("ja-JP");
 const fmtPt=x=>{const v=Math.round(x*10)/10;if(Math.abs(v)<0.05)return"±0.0";return(v>0?"+":"▲")+Math.abs(v).toFixed(1)};
 const fmtSc=n=>(n<0?"▲":"")+jp(n);
-const restRound=p=>SCHED.findIndex(r=>!r.flat().includes(p));
+const restRounds=p=>SCHED.map((r,i)=>r.flat().includes(p)?-1:i).filter(i=>i>=0);
+const restText=p=>restRounds(p).map(i=>i+1).join("・")+"回戦";
 const nmHTML=p=>`<span class="nmx">${esc(nm(p))||"<i>名前未入力</i>"}</span>`;
 const who=p=>`<span class="who"><span class="tile">${p}</span>${nmHTML(p)}</span>`;
-const tableName=id=>id==="r6t1"?"決勝卓":id==="r6t2"?"順位決定卓":`${id[1]}回戦 ${id[3]}卓`;
+const tableName=id=>id===FIN[0]?"決勝卓":id===FIN[1]?"順位決定卓":(SCHED[+id[1]-1]||[]).length===1?`${id[1]}回戦`:`${id[1]}回戦 ${id[3]}卓`;
 function parse(raw){const s=String(raw==null?"":raw).normalize("NFKC").replace(/[,\s]/g,"").replace(/[ー−–—]/g,"-");return/^-?\d+$/.test(s)?parseInt(s,10):null}
 /*CALC*/
 function calc(players,scores,prio,c){
@@ -357,7 +359,7 @@ function stats(withFinal){
  const S={};P.forEach(p=>S[p]={p,total:0,n:0,r:[0,0,0,0],best:-Infinity,res:[]});
  const add=(ri,g)=>{const c=calc(g.players,g.scores,g.prio,cfg);g.players.forEach(p=>{const s=S[p];s.total+=c.pt[p];s.n++;s.r[c.rank[p]-1]++;s.best=Math.max(s.best,g.scores[p]);s.res.push({ri,rank:c.rank[p],score:g.scores[p],pt:c.pt[p]})})};
  PRE.forEach(g=>{if(games[g.id])add(g.ri,games[g.id])});
- if(withFinal)FIN.forEach(id=>{if(games[id])add(5,games[id])});
+ if(withFinal)FIN.forEach(id=>{if(games[id])add(NR,games[id])});
  P.forEach(p=>S[p].total=Math.round(S[p].total*10)/10);return S;
 }
 const cmp=(a,b)=>b.total-a.total||b.r[0]-a.r[0]||a.r[3]-b.r[3]||(b.best-a.best)||a.p.localeCompare(b.p);
@@ -368,15 +370,15 @@ function standings(){
  if(cfg.finals&&preDone){const t1=finalPlayers(0,preOrder),t2=finalPlayers(1,preOrder);const rest=P.filter(p=>!t1.includes(p)&&!t2.includes(p));order=[...t1.map(p=>S[p]).sort(cmp),...t2.map(p=>S[p]).sort(cmp),...rest.map(p=>S[p]).sort(cmp)];groups={t1,t2}}
  return{order,preOrder,preDone,groups};
 }
-function progress(){return{done:PRE.filter(g=>games[g.id]).length+(cfg.finals?FIN.filter(id=>games[id]).length:0),all:10+(cfg.finals?2:0)}}
+function progress(){return{done:PRE.filter(g=>games[g.id]).length+(cfg.finals?FIN.filter(id=>games[id]).length:0),all:PRE.length+(cfg.finals?2:0)}}
 function umaLabel(u){u=u||cfg.uma;return u[0]===-u[3]&&u[1]===-u[2]&&u[1]>=0&&u[0]>=u[1]?`${u[1]}-${u[0]}`:u.map(x=>(x>0?"+":"")+x).join("/")}
 const rndName={none:"端数なし（0.1pt）",gosha:"五捨六入",shisha:"四捨五入"};
 function ruleText(){return`${cfg.mochi}持ち${cfg.kaeshi}返し ウマ${umaLabel()} 飛びなし${cfg.round==="none"?"":" "+rndName[cfg.round]}`}
 function roundTables(ri){
- if(ri<5)return SCHED[ri].map((t,ti)=>({id:"r"+(ri+1)+"t"+(ti+1),players:t,title:(ti+1)+"卓",locked:false}));
+ if(ri<NR)return SCHED[ri].map((t,ti)=>({id:"r"+(ri+1)+"t"+(ti+1),players:t,title:SCHED[ri].length===1?"1卓（この回は1卓だけ）":(ti+1)+"卓",locked:false}));
  const st=standings();return[0,1].map(ti=>({id:FIN[ti],players:finalPlayers(ti,st.preOrder),title:ti?"順位決定卓（5〜8位）":"決勝卓（1〜4位）",locked:!st.preDone}));
 }
-function defaultSel(){for(let i=0;i<5;i++)if(SCHED[i].some((t,ti)=>!games["r"+(i+1)+"t"+(ti+1)]))return i;return cfg.finals?5:4}
+function defaultSel(){for(let i=0;i<NR;i++)if(SCHED[i].some((t,ti)=>!games["r"+(i+1)+"t"+(ti+1)]))return i;return cfg.finals?NR:NR-1}
 /* ---- saving: Firebase Realtime Database (or this device only, until Firebase is set up) ---- */
 const SK="mj10-session";
 function stash(){try{const sd=$("setDet");sessionStorage.setItem(SK,JSON.stringify({drafts,sel,selAuto,open:[...openRows],cfgDraft,calc:calcS,view,setOpen:sd?sd.open:false}))}catch(e){}}
@@ -408,15 +410,15 @@ function renderBoard(){
   const bar=s.total>0?`<i class="pos" style="left:50%;width:${w}%"></i>`:s.total<0?`<i class="neg" style="right:50%;width:${w}%"></i>`:"";
   const tag=st.groups?(st.groups.t1.includes(s.p)?'<span class="chip k">決勝</span>':st.groups.t2.includes(s.p)?'<span class="chip">順位戦</span>':""):"";
   const avg=s.n?((s.r[0]+2*s.r[1]+3*s.r[2]+4*s.r[3])/s.n).toFixed(2):"—";
-  const det=s.res.slice().sort((a,b)=>a.ri-b.ri).map(r=>`<li><b>${r.ri<5?(r.ri+1)+"回戦":"決勝"}</b><span>${r.rank}着</span><span class="num">${fmtSc(r.score)}</span><span class="num${r.pt<0?" m":""}">${fmtPt(r.pt)}</span></li>`).join("");
+  const det=s.res.slice().sort((a,b)=>a.ri-b.ri).map(r=>`<li><b>${r.ri<NR?(r.ri+1)+"回戦":"決勝"}</b><span>${r.rank}着</span><span class="num">${fmtSc(r.score)}</span><span class="num${r.pt<0?" m":""}">${fmtPt(r.pt)}</span></li>`).join("");
   const open=openRows.has(s.p);
-  return`<tr class="${i===0&&any?"lead":""}"><td class="c-rk num">${i+1}</td><td><span class="ncell"><button type="button" class="nb" data-p="${s.p}" aria-expanded="${open}" aria-controls="det-${s.p}"><span class="tile">${s.p}</span>${nmHTML(s.p)}<small>${s.n}戦</small></button>${tag}</span></td><td class="c-pt num${s.total<0?" m":""}">${fmtPt(s.total)}</td><td class="c-bar"><span class="bar">${bar}</span></td><td class="c-r num">${s.r.join("-")}</td><td class="c-av num">${avg}</td></tr><tr class="det" id="det-${s.p}"${open?"":" hidden"}><td colspan="6"><ul>${det}<li class="rest">${restRound(s.p)+1}回戦は休み</li></ul></td></tr>`;
+  return`<tr class="${i===0&&any?"lead":""}"><td class="c-rk num">${i+1}</td><td><span class="ncell"><button type="button" class="nb" data-p="${s.p}" aria-expanded="${open}" aria-controls="det-${s.p}"><span class="tile">${s.p}</span>${nmHTML(s.p)}<small>${s.n}戦</small></button>${tag}</span></td><td class="c-pt num${s.total<0?" m":""}">${fmtPt(s.total)}</td><td class="c-bar"><span class="bar">${bar}</span></td><td class="c-r num">${s.r.join("-")}</td><td class="c-av num">${avg}</td></tr><tr class="det" id="det-${s.p}"${open?"":" hidden"}><td colspan="6"><ul>${det}<li class="rest">${restText(s.p)}は休み</li></ul></td></tr>`;
  }).join("");
  $("boardHint").textContent=any?"名前を押すと各回の成績が開きます。合計が同じときは、トップ回数、ラスの少なさ、最高得点の順で比べます。":"1回戦の結果が入ると、ここに順位が出ます。";
 }
 function renderTabs(){
- const n=cfg.finals?6:5;if(sel>=n)sel=n-1;
- let h="";for(let ri=0;ri<n;ri++){const ids=ri<5?[0,1].map(t=>"r"+(ri+1)+"t"+(t+1)):FIN,c=ids.filter(id=>games[id]).length;h+=`<button type="button" role="tab" data-ri="${ri}" aria-selected="${ri===sel}"><span>${ri<5?(ri+1)+"回戦":"決勝"}</span><small class="${c===2?"d":""}">${c===2?"入力済み":c===1?"1/2卓":"未入力"}</small></button>`}
+ const n=cfg.finals?NR+1:NR;if(sel>=n)sel=n-1;
+ let h="";for(let ri=0;ri<n;ri++){const ids=ri<NR?SCHED[ri].map((_,t)=>"r"+(ri+1)+"t"+(t+1)):FIN,c=ids.filter(id=>games[id]).length,k=ids.length;h+=`<button type="button" role="tab" data-ri="${ri}" aria-selected="${ri===sel}"><span>${ri<NR?(ri+1)+"回戦":"決勝"}</span><small class="${c===k?"d":""}">${c===k?"入力済み":c>0?c+"/"+k+"卓":"未入力"}</small></button>`}
  $("tabs").innerHTML=h;
 }
 function draft(id,players){if(!drafts[id])drafts[id]={s:{},prio:players.slice()};return drafts[id]}
@@ -433,7 +435,7 @@ function cardHTML(t){
   `<div class="sum" aria-live="polite"></div><div class="tie"></div><div class="acts"><button type="button" class="bt fill" data-act="save">確定する</button>${g?'<button type="button" class="bt line" data-act="cancel">キャンセル</button>':""}</div><p class="err" role="alert">${esc(cardErr[id]||"")}</p>`;
  }else{
   badge=`<span class="chip">${locked?"予選後に確定":"未入力"}</span>`;
-  body='<div>'+players.map(p=>`<div class="sr"><span class="r">—</span>${who(p)}<span class="sc"></span><span class="pt"></span></div>`).join("")+"</div>"+(locked?'<p class="note">予選10半荘がすべて入力されると、その時点の順位で組み合わせが決まります（今は仮の組み合わせです）。</p>':"");
+  body='<div>'+players.map(p=>`<div class="sr"><span class="r">—</span>${who(p)}<span class="sc"></span><span class="pt"></span></div>`).join("")+"</div>"+(locked?'<p class="note">予選'+PRE.length+'半荘がすべて入力されると、その時点の順位で組み合わせが決まります（今は仮の組み合わせです）。</p>':"");
  }
  return`<article class="card" id="card-${id}" data-id="${id}"><header><h3>${title}</h3>${badge}</header>${body}</article>`;
 }
@@ -442,7 +444,7 @@ function renderCards(){
  if(box.dataset.ids!==ids||!keep){box.innerHTML=ts.map(cardHTML).join("");box.dataset.ids=ids}
  else ts.forEach(t=>{const el=$("card-"+t.id);if(el&&el!==keep)el.outerHTML=cardHTML(t)});
  ts.forEach(t=>updateCard(t.id));
- const inR=new Set(ts.flatMap(t=>t.players)),rest=sel<5?P.filter(p=>!inR.has(p)):standings().preOrder.slice(8).map(s=>s.p);
+ const inR=new Set(ts.flatMap(t=>t.players)),rest=sel<NR?P.filter(p=>!inR.has(p)):standings().preOrder.slice(8).map(s=>s.p);
  $("restline").innerHTML="<span>休み</span>"+rest.map(p=>who(p)).join("");
 }
 function check(id){
@@ -480,17 +482,17 @@ function fromForm(f){
 }
 const formDirty=()=>!!cfgDraft&&JSON.stringify(fromForm(cfgDraft).c)!==JSON.stringify(cfg)||!!cfgDraft&&fromForm(cfgDraft).errs.length>0;
 function renderSettings(){
- const box=$("setBody"),named=P.filter(p=>nm(p)).length;$("setSum").textContent=`名前 ${named}/10人　ウマ ${umaLabel()}　${cfg.finals?"決勝あり":"決勝なし"}`;
- if(!canWrite||mode==="loading"){setMode="ro";box.innerHTML=`<div class="setgrid"><div class="panel"><h3>参加者</h3><dl class="ro">${P.map(p=>`<dt>${p}</dt><dd>${esc(nm(p))||"—"}（${restRound(p)+1}回戦が休み）</dd>`).join("")}</dl></div><div class="panel"><h3>ルール</h3><dl class="ro"><dt>持ち点</dt><dd>${jp(cfg.mochi)}点</dd><dt>返し</dt><dd>${jp(cfg.kaeshi)}点</dd><dt>ウマ</dt><dd>${esc(umaLabel())}</dd><dt>端数</dt><dd>${rndName[cfg.round]}</dd><dt>決勝</dt><dd>${cfg.finals?"あり（6回戦目）":"なし"}</dd></dl></div></div>`;return}
+ const box=$("setBody"),named=P.filter(p=>nm(p)).length;$("setSum").textContent=`名前 ${named}/${P.length}人　ウマ ${umaLabel()}　${cfg.finals?"決勝あり":"決勝なし"}`;
+ if(!canWrite||mode==="loading"){setMode="ro";box.innerHTML=`<div class="setgrid"><div class="panel"><h3>参加者</h3><dl class="ro">${P.map(p=>`<dt>${p}</dt><dd>${esc(nm(p))||"—"}（${restText(p)}が休み）</dd>`).join("")}</dl></div><div class="panel"><h3>ルール</h3><dl class="ro"><dt>持ち点</dt><dd>${jp(cfg.mochi)}点</dd><dt>返し</dt><dd>${jp(cfg.kaeshi)}点</dd><dt>ウマ</dt><dd>${esc(umaLabel())}</dd><dt>端数</dt><dd>${rndName[cfg.round]}</dd><dt>決勝</dt><dd>${cfg.finals?"あり（"+(NR+1)+"回戦目）":"なし"}</dd></dl></div></div>`;return}
  if(setMode!=="ed"){setMode="ed";box.innerHTML=`<p class="note" style="margin-top:0">変更したら下の「設定を保存する」を押してください。入力済みの素点から計算し直します。</p><div class="setgrid">
-  <div class="panel"><h3>参加者</h3><p class="note">A〜Jは開始前にくじで決めます。同じ回に休む2人だけは対戦しない組み合わせです。</p><div class="names">${P.map(p=>`<label class="nf" for="name-${p}"><span class="tile">${p}</span><input id="name-${p}" data-name="${p}" maxlength="16" autocomplete="off" placeholder="名前"><small>${restRound(p)+1}回戦が休み</small></label>`).join("")}</div></div>
+  <div class="panel"><h3>参加者</h3><p class="note">A〜Kは開始前にくじで決めます。全員が4半荘ずつ打ち、休みは2回です。同じ人と3回以上当たることはなく、休みが2回続く人もいません。</p><div class="names">${P.map(p=>`<label class="nf" for="name-${p}"><span class="tile">${p}</span><input id="name-${p}" data-name="${p}" maxlength="16" autocomplete="off" placeholder="名前"><small>${restText(p)}が休み</small></label>`).join("")}</div></div>
   <div class="panel"><h3>ルール</h3>
    <div class="fc fr2"><label>持ち点<input id="mochi" inputmode="numeric" autocomplete="off"></label><label>返し<input id="kaeshi" inputmode="numeric" autocomplete="off"></label></div>
    <p class="note" id="okaLine"></p>
    <fieldset><legend>ウマ</legend><p class="sup">よく使う設定から選ぶか、1〜4着を直接入力します。</p><div class="seg">${PRESETS.map(([k])=>`<button type="button" class="bt line sm" data-uma="${k}" aria-pressed="false">${k}${k==="10-30"?"（Mリーグ）":""}</button>`).join("")}</div>
     <div class="uma4"><label>1着<input id="u0" autocomplete="off"></label><label>2着<input id="u1" autocomplete="off"></label><label>3着<input id="u2" autocomplete="off"></label><label>4着<input id="u3" autocomplete="off"></label></div></fieldset>
    <fieldset><legend>端数処理</legend><p class="sup">2〜4着を丸め、トップは合計がゼロになるように調整します。</p><div class="seg"><label class="rd"><input type="radio" name="rnd" value="none">なし（0.1pt単位）</label><label class="rd"><input type="radio" name="rnd" value="gosha">五捨六入</label><label class="rd"><input type="radio" name="rnd" value="shisha">四捨五入</label></div></fieldset>
-   <label class="cb"><input type="checkbox" id="finals"><span><b>6回戦目に決勝・順位決定戦をする</b><small>予選上位4人が決勝卓、5〜8位が順位決定卓。ポイントは持ち越しで、決勝卓の4人が1〜4位になります。</small></span></label>
+   <label class="cb"><input type="checkbox" id="finals"><span><b>${NR+1}回戦目に決勝・順位決定戦をする</b><small>予選上位4人が決勝卓、5〜8位が順位決定卓。ポイントは持ち越しで、決勝卓の4人が1〜4位になります。</small></span></label>
    <div class="reset" id="resetBox"></div>
   </div></div><div class="savebar" id="saveBar"></div>`}
  const f=cfgDraft||toForm(cfg),a=document.activeElement,set=(el,v)=>{if(el&&el!==a)el.value=v};
@@ -666,7 +668,7 @@ $("calcView").addEventListener("change",e=>{if(e.target.id!=="rKiri")return;calc
 const ss=unstash();
 if(ss){
  if(ss.drafts&&typeof ss.drafts==="object")Object.keys(ss.drafts).forEach(id=>{const x=ss.drafts[id];if(!IDRE.test(id)||!x||typeof x.s!=="object")return;const s={};P.forEach(p=>{if(x.s[p]!=null)s[p]=String(x.s[p]).slice(0,12)});drafts[id]={s,prio:Array.isArray(x.prio)?x.prio.filter(p=>P.includes(p)):[]};if(drafts[id].prio.length!==4){const t=PRE.find(g=>g.id===id);drafts[id].prio=t?t.players.slice():Object.keys(s)}});
- if(Number.isInteger(ss.sel)&&ss.sel>=0&&ss.sel<6){sel=ss.sel;selAuto=ss.selAuto!==false}
+ if(Number.isInteger(ss.sel)&&ss.sel>=0&&ss.sel<=NR){sel=ss.sel;selAuto=ss.selAuto!==false}
  calcS=cleanCalc(ss.calc);if(ss.view==="calc")view="calc";if(ss.setOpen===true)$("setDet").open=true;
  if(Array.isArray(ss.open))ss.open.forEach(p=>{if(P.includes(p))openRows.add(p)});
  if(ss.cfgDraft&&typeof ss.cfgDraft==="object"&&ss.cfgDraft.names&&Array.isArray(ss.cfgDraft.uma)){cfgDraft=ss.cfgDraft;$("setDet").open=true}
