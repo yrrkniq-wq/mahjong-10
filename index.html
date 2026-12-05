@@ -301,7 +301,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 <script>
 {
 const P="ABCDEFGHIJK".split("");
-const SCHED=[["BCFI", "DEHK"], ["ACEJ", "BDGH"], ["ABIK", "EFGJ"], ["AFGH", "CDIJ"], ["ACGK", "BDEF"], ["HIJK"]].map(r=>r.map(t=>t.split("")));
+const SCHED=[["BCFI", "DEHK"], ["ACEJ", "BDGH"], ["BGIK", "AEFJ"], ["ACDG", "FHJK"], ["BCEK", "GHIJ"], ["ADFI"]].map(r=>r.map(t=>t.split("")));
 const NR=SCHED.length;
 const PRE=[];SCHED.forEach((r,ri)=>r.forEach((t,ti)=>PRE.push({id:"r"+(ri+1)+"t"+(ti+1),ri,players:t})));
 const FIN=["r"+(NR+1)+"t1","r"+(NR+1)+"t2"],IDRE=new RegExp("^r[1-"+(NR+1)+"]t[12]$");
